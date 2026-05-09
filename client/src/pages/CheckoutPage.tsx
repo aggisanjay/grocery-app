@@ -6,6 +6,7 @@ import {
   NavigationIcon, LocateIcon
 } from "lucide-react";
 import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import type { Address } from "../types";
 
