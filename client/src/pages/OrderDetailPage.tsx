@@ -40,19 +40,29 @@ function LiveMap({ lat, lng, destLat, destLng }: { lat: number; lng: number; des
     if (typeof window === "undefined") return;
     import("leaflet").then((L) => {
       if (!mapRef.current || mapInstanceRef.current) return;
-      const map = L.map(mapRef.current).setView([lat || 40.7128, lng || -74.006], 14);
+      
+      // Use live location if available, otherwise fallback to destination, then to default
+      const initialLat = lat || destLat || 40.7128;
+      const initialLng = lng || destLng || -74.006;
+      
+      const map = L.map(mapRef.current).setView([initialLat, initialLng], 14);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: '© <a href="https://www.openstreetmap.org">OpenStreetMap</a>',
       }).addTo(map);
+
       const icon = L.divIcon({
         className: "",
         html: `<div style="width:32px;height:32px;background:#f97316;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3)"></div>`,
         iconSize: [32, 32],
         iconAnchor: [16, 32],
       });
-      markerRef.current = L.marker([lat || 40.7128, lng || -74.006], { icon }).addTo(map);
+      
+      // Only show partner marker if we have live coordinates
+      if (lat && lng) {
+        markerRef.current = L.marker([lat, lng], { icon }).addTo(map);
+      }
 
-      // Destination marker
+      // Destination marker (Your House)
       if (destLat && destLng) {
         const destIcon = L.divIcon({
           className: "",
@@ -60,10 +70,18 @@ function LiveMap({ lat, lng, destLat, destLng }: { lat: number; lng: number; des
           iconSize: [24, 24],
           iconAnchor: [12, 12],
         });
-        L.marker([destLat, destLng], { icon: destIcon }).addTo(map).bindPopup("Delivery Address");
+        L.marker([destLat, destLng], { icon: destIcon }).addTo(map).bindPopup("Your Delivery Location");
+        
+        // If we ONLY have destination, make sure we are centered there
+        if (!lat || !lng) {
+          map.setView([destLat, destLng], 15);
+        }
       }
 
       mapInstanceRef.current = map;
+      
+      // Force refresh for hidden containers
+      setTimeout(() => map.invalidateSize(), 200);
     });
     return () => {
       if (mapInstanceRef.current) { mapInstanceRef.current.remove(); mapInstanceRef.current = null; }
@@ -71,9 +89,24 @@ function LiveMap({ lat, lng, destLat, destLng }: { lat: number; lng: number; des
   }, []);
 
   useEffect(() => {
-    if (markerRef.current && lat && lng) {
-      markerRef.current.setLatLng([lat, lng]);
-      mapInstanceRef.current?.setView([lat, lng]);
+    if (mapInstanceRef.current) {
+      if (lat && lng) {
+        if (markerRef.current) {
+          markerRef.current.setLatLng([lat, lng]);
+        } else {
+          // Create marker if it didn't exist
+          import("leaflet").then((L) => {
+            const icon = L.divIcon({
+              className: "",
+              html: `<div style="width:32px;height:32px;background:#f97316;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3)"></div>`,
+              iconSize: [32, 32],
+              iconAnchor: [16, 32],
+            });
+            markerRef.current = L.marker([lat, lng], { icon }).addTo(mapInstanceRef.current);
+          });
+        }
+        mapInstanceRef.current.setView([lat, lng]);
+      }
     }
   }, [lat, lng]);
 

@@ -38,13 +38,14 @@ router.post("/", protect, async (req, res) => {
         state,
         zip,
         isDefault: isDefault || false,
-        lat: lat || 0,
-        lng: lng || 0,
+        lat: parseFloat(lat) || 0,
+        lng: parseFloat(lng) || 0,
       },
     });
     res.status(201).json({ success: true, address: newAddress });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    console.error("Address creation error:", err);
+    res.status(500).json({ success: false, message: `Database error: ${err.message}. Check if all required fields are present.` });
   }
 });
 
