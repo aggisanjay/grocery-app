@@ -14,6 +14,8 @@ import adminRoutes from "./routes/admin.js";
 import deliveryRoutes from "./routes/delivery.js";
 import userRoutes from "./routes/user.js";
 import { inngest, functions } from "./inngest/client.js";
+import { prisma } from "./lib/prisma.js";
+import { startKeepAlive } from "./utils/keepAlive.js";
 
 const app = express();
 const httpServer = createServer(app);
@@ -55,7 +57,27 @@ app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 // Health check
-app.get("/health", (req, res) => res.json({ status: "OK", timestamp: new Date() }));
+app.get("/health", async (req, res) => {
+  try {
+    // Check DB connection
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ 
+      status: "OK", 
+      database: "Connected",
+      timestamp: new Date().toISOString(),
+      uptime: Math.floor(process.uptime()) + "s",
+      environment: process.env.NODE_ENV || "development"
+    });
+  } catch (error) {
+    console.error("Health Check Failed:", error);
+    res.status(503).json({ 
+      status: "Error", 
+      database: "Disconnected",
+      error: error.message,
+      timestamp: new Date().toISOString()
+    });
+  }
+});
 
 // API Routes
 app.use("/api/auth", authRoutes);
@@ -82,4 +104,10 @@ app.use((err, req, res, next) => {
 httpServer.listen(PORT, () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);
   console.log(`📦 Socket.io ready`);
+
+  // Start Keep-Alive if deployed (or using CLIENT_URL as a base)
+  if (process.env.NODE_ENV === "production" || process.env.RENDER) {
+    const healthUrl = `${process.env.SERVER_URL || `http://localhost:${PORT}`}/health`;
+    startKeepAlive(healthUrl);
+  }
 });
