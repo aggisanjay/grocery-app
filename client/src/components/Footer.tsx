@@ -87,7 +87,7 @@ export default function Footer() {
 
       <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between text-xs text-white/50">
-          <p>© 2026 Greatstack. All rights reserved.</p>
+          <p>© 2026 aggisanjay. All rights reserved.</p>
           <div className="flex gap-6 mt-2 sm:mt-0">
             <a href="#" className="hover:text-white/80 transition">Privacy Policy</a>
             <a href="#" className="hover:text-white/80 transition">Terms of Service</a>
