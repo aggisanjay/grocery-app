@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { Toaster } from "react-hot-toast";
 import { CartProvider } from "./context/CartContext";
 
 import Layout from "./components/Layout";
@@ -39,6 +40,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <CartProvider>
+          <Toaster position="top-center" reverseOrder={false} />
           <Routes>
             {/* Main layout */}
             <Route path="/" element={<Layout />}>

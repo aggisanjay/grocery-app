@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeftIcon, ImageIcon } from "lucide-react";
 import api from "../../utils/api";
+import toast from "react-hot-toast";
 
 const CATEGORIES = [
   "fruits-vegetables", "personal-care", "pantry-staples", "bakery",
@@ -56,6 +57,7 @@ export default function AdminProductForm() {
       } else {
         await api.post("/admin/products", payload);
       }
+      toast.success(isEdit ? "Product updated successfully" : "Product added successfully");
       navigate("/admin/products");
     } catch (err: any) {
       setError(err.response?.data?.message || "Failed to save product");

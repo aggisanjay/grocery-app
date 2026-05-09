@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import type { User } from "../types";
 import api from "../utils/api";
+import toast from "react-hot-toast";
 
 interface AuthContextType {
   user: User | null;
@@ -36,6 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user);
     localStorage.setItem("token", data.token);
     localStorage.setItem("user", JSON.stringify(data.user));
+    toast.success(`Welcome back, ${data.user.name}!`);
   };
 
   const adminLogin = async (email: string, password: string) => {
@@ -44,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser({ ...data.user, role: "admin" });
     localStorage.setItem("token", data.token);
     localStorage.setItem("user", JSON.stringify({ ...data.user, role: "admin" }));
+    toast.success("Logged in as Administrator");
   };
 
   const register = async (name: string, email: string, password: string, phone?: string) => {
@@ -52,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user);
     localStorage.setItem("token", data.token);
     localStorage.setItem("user", JSON.stringify(data.user));
+    toast.success("Account created successfully!");
   };
 
   const logout = () => {
@@ -59,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(null);
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+    toast.success("Signed out successfully");
   };
 
   return (

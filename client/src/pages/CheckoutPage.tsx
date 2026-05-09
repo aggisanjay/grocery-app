@@ -6,6 +6,7 @@ import {
   NavigationIcon, LocateIcon
 } from "lucide-react";
 import api from "../utils/api";
+import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import type { Address } from "../types";
@@ -127,6 +128,7 @@ export default function CheckoutPage() {
       setSelectedAddress(data.address);
       setShowAddAddress(false);
       setNewAddress({ label: "Home", address: "", city: "", state: "", zip: "", lat: undefined, lng: undefined });
+      toast.success("Address saved!");
     } catch {
       setError("Failed to save address. Please make sure all fields are filled.");
     }
@@ -231,6 +233,7 @@ export default function CheckoutPage() {
       });
 
       clearCart();
+      toast.success("Order placed successfully!");
       navigate(`/orders/${data.order.id || data.order._id}`);
     } catch (err: any) {
       setError(err.response?.data?.message || "Failed to place order");

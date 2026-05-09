@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { PlusIcon, PencilIcon, Trash2Icon, PackageIcon } from "lucide-react";
 import api from "../../utils/api";
+import toast from "react-hot-toast";
 import type { Product } from "../../types";
 import Loading from "../../components/Loading";
 
@@ -26,8 +27,9 @@ export default function AdminProducts() {
     try {
       await api.delete(`/admin/products/${id}`);
       setProducts((prev) => prev.filter((p) => (p.id || p._id) !== id));
+      toast.success("Product deleted successfully");
     } catch {
-      alert("Failed to delete product");
+      toast.error("Failed to delete product");
     } finally {
       setDeleting(null);
     }

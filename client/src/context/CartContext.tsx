@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import type { CartItem, Product } from "../types";
+import toast from "react-hot-toast";
 
 interface CartContextType {
   cart: CartItem[];
@@ -41,10 +42,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } else {
       saveCart([...cart, { product, quantity }]);
     }
+    toast.success(`${product.name} added to cart`);
   };
 
   const removeFromCart = (productId: string) => {
+    const item = cart.find(i => getId(i.product) === productId);
     saveCart(cart.filter((i) => getId(i.product) !== productId));
+    if (item) toast.error(`${item.product.name} removed from cart`);
   };
 
   const updateQuantity = (productId: string, quantity: number) => {
@@ -52,7 +56,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     saveCart(cart.map((i) => getId(i.product) === productId ? { ...i, quantity } : i));
   };
 
-  const clearCart = () => saveCart([]);
+  const clearCart = () => {
+    saveCart([]);
+    toast.success("Cart cleared");
+  };
   const cartCount = cart.reduce((acc, i) => acc + i.quantity, 0);
   const cartTotal = cart.reduce((acc, i) => acc + i.product.price * i.quantity, 0);
   const isInCart = (id: string) => cart.some((i) => getId(i.product) === id);
