@@ -1,0 +1,13 @@
+{
+  "name": "grocery-delivery-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "cd server && npm install && cd ../client && npm install",
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "db:push": "cd server && npm run db:push",
+    "db:seed": "cd server && node src/seed.js",
+    "db:studio": "cd server && npm run db:studio"
+  }
+}

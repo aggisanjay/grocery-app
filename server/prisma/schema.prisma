@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  password  String
+  phone     String    @default("")
+  avatar    String?
+  orders    Order[]
+  addresses Address[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String   @default("Home")
+  address   String
+  city      String
+  state     String
+  zip       String
+  isDefault Boolean  @default(false)
+  lat       Float    @default(0)
+  lng       Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  name          String
+  description   String   @default("")
+  price         Float
+  originalPrice Float    @default(0)
+  image         String
+  category      String
+  unit          String   @default("piece")
+  stock         Int      @default(0)
+  isOrganic     Boolean  @default(false)
+  rating        Float    @default(0)
+  reviewCount   Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Order {
+  id                String           @id @default(cuid())
+  userId            String
+  user              User             @relation(fields: [userId], references: [id])
+  items             Json
+  shippingAddress   Json
+  paymentMethod     String           @default("card")
+  subtotal          Float
+  deliveryFee       Float            @default(0)
+  tax               Float            @default(0)
+  total             Float
+  status            String           @default("Placed")
+  statusHistory     Json             @default("[]")
+  deliveryPartnerId String?
+  deliveryPartner   DeliveryPartner? @relation(fields: [deliveryPartnerId], references: [id])
+  deliveryOtp       String?
+  liveLocation      Json?
+  isPaid            Boolean          @default(false)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+}
+
+model DeliveryPartner {
+  id          String   @id @default(cuid())
+  name        String
+  email       String   @unique
+  password    String
+  phone       String
+  vehicleType String   @default("bike")
+  isActive    Boolean  @default(true)
+  avatar      String?
+  orders      Order[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
