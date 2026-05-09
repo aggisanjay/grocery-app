@@ -7,8 +7,56 @@ export const inngest = new Inngest({
   eventKey: process.env.INNGEST_EVENT_KEY || "local",
 });
 
-// Auto-assign delivery partner when order is placed
+// Send immediate confirmation email
+const sendOrderConfirmation = inngest.createFunction(
+  { id: "send-order-confirmation", name: "Send Order Confirmation" },
+  { event: "order/placed" },
+  async ({ event, step }) => {
+    const { orderId } = event.data;
+
+    const order = await step.run("fetch-order", async () => {
+      return prisma.order.findUnique({
+        where: { id: orderId },
+        include: { user: { select: { name: true, email: true } } },
+      });
+    });
+
+    if (!order) return { skipped: true };
+
+    // 1. Send email to Customer
+    await step.run("send-customer-email", async () => {
+      if (order.user?.email) {
+        await sendEmail({
+          to: order.user.email,
+          subject: "Order Received! 🛒",
+          html: `<h2>Thanks for your order, ${order.user.name}!</h2>
+                 <p>We've received your order <strong>#${orderId.slice(-6).toUpperCase()}</strong> and we're starting to prepare it.</p>
+                 <p>Total: $${order.total.toFixed(2)}</p>
+                 <p>You can track your order status in the app.</p>`,
+        });
+      }
+    });
+
+    // 2. Send email to Admin
+    await step.run("send-admin-email", async () => {
+      const adminEmail = process.env.ADMIN_EMAIL || "admin@example.com";
+      await sendEmail({
+        to: adminEmail,
+        subject: `New Order Received - #${orderId.slice(-6).toUpperCase()}`,
+        html: `<h2>New Order Alert</h2>
+               <p>Customer: ${order.user.name} (${order.user.email})</p>
+               <p>Total: $${order.total.toFixed(2)}</p>
+               <a href="${process.env.CLIENT_URL}/admin/orders">View in Dashboard</a>`,
+      });
+    });
+
+    return { emailsSent: true };
+  }
+);
+
+// Auto-assign delivery partner
 const autoAssignDelivery = inngest.createFunction(
+// ... existing code ...
   { id: "auto-assign-delivery", name: "Auto Assign Delivery Partner" },
   { event: "order/placed" },
   async ({ event, step }) => {
@@ -106,4 +154,4 @@ const lowStockAlert = inngest.createFunction(
   }
 );
 
-export const functions = [autoAssignDelivery, lowStockAlert];
+export const functions = [sendOrderConfirmation, autoAssignDelivery, lowStockAlert];

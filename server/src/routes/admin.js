@@ -1,6 +1,8 @@
 import express from "express";
 import { prisma } from "../lib/prisma.js";
 import { protectAdmin } from "../middleware/auth.js";
+import { sendEmail } from "../utils/email.js";
+import { io } from "../index.js";
 
 const router = express.Router();
 
@@ -118,7 +120,31 @@ router.put("/orders/:id/status", protectAdmin, async (req, res) => {
     const updateData = { status, statusHistory: history };
     if (deliveryPartnerId) updateData.deliveryPartnerId = deliveryPartnerId;
 
-    const updated = await prisma.order.update({ where: { id: req.params.id }, data: updateData });
+    const updated = await prisma.order.update({ 
+      where: { id: req.params.id }, 
+      data: updateData,
+      include: { user: { select: { name: true, email: true } } }
+    });
+
+    // Send status update email
+    try {
+      if (updated.user?.email) {
+        await sendEmail({
+          to: updated.user.email,
+          subject: `Order Updated: ${status} 🛒`,
+          html: `<h2>Hi ${updated.user.name},</h2>
+                 <p>Your order #${updated.id.slice(-6).toUpperCase()} has been updated to: <strong>${status}</strong>.</p>
+                 <p>${note || ""}</p>
+                 <p>Thank you for shopping with us!</p>`,
+        });
+      }
+    } catch (e) {
+      console.error("Admin status email failed:", e.message);
+    }
+
+    // Emit socket event for real-time update
+    if (io) io.to(`order-${req.params.id}`).emit("order-status-updated", { status, orderId: req.params.id });
+
     res.json({ success: true, order: updated });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

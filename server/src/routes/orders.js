@@ -2,6 +2,7 @@ import express from "express";
 import { prisma } from "../lib/prisma.js";
 import { protect } from "../middleware/auth.js";
 import { inngest } from "../inngest/client.js";
+import { sendEmail } from "../utils/email.js";
 
 const router = express.Router();
 
@@ -34,8 +35,31 @@ router.post("/", protect, async (req, res) => {
       include: { user: { select: { name: true, email: true, phone: true } } },
     });
 
-    // Trigger Inngest for auto-assign
+    // Trigger Inngest for auto-assign (background)
     await inngest.send({ name: "order/placed", data: { orderId: order.id } }).catch(() => {});
+
+    // Send Direct Confirmation Email (Immediate)
+    try {
+      if (order.user?.email) {
+        await sendEmail({
+          to: order.user.email,
+          subject: "Order Received! 🛒",
+          html: `<h2>Thanks for your order, ${order.user.name}!</h2>
+                 <p>We've received your order <strong>#${order.id.slice(-6).toUpperCase()}</strong>.</p>
+                 <p>Total: $${order.total.toFixed(2)}</p>`,
+        });
+      }
+      
+      // Notify Admin
+      const adminEmail = process.env.ADMIN_EMAIL || "admin@example.com";
+      await sendEmail({
+        to: adminEmail,
+        subject: `New Order Alert - #${order.id.slice(-6).toUpperCase()}`,
+        html: `<p>New order from ${order.user.name}</p><p>Total: $${order.total.toFixed(2)}</p>`,
+      });
+    } catch (emailErr) {
+      console.error("Direct email failed:", emailErr.message);
+    }
 
     res.status(201).json({ success: true, order });
   } catch (err) {

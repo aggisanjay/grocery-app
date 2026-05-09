@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma.js";
 import { protectDelivery } from "../middleware/auth.js";
 import { io } from "../index.js";
+import { sendEmail } from "../utils/email.js";
 
 const router = express.Router();
 
@@ -72,7 +73,31 @@ router.put("/orders/:id/status", protectDelivery, async (req, res) => {
     const updated = await prisma.order.update({
       where: { id: req.params.id },
       data: { status, statusHistory: history },
+      include: { user: { select: { name: true, email: true } } },
     });
+
+    // Send Status Update Email
+    try {
+      if (updated.user?.email) {
+        let subject = `Order Update: ${status} 📦`;
+        let message = `Your order #${updated.id.slice(-6).toUpperCase()} status has been updated to: <strong>${status}</strong>.`;
+        
+        if (status === "Delivered") {
+          subject = "Order Delivered! 🎁 Enjoy your groceries!";
+          message = `Great news! Your order #${updated.id.slice(-6).toUpperCase()} has been successfully delivered.`;
+        }
+
+        await sendEmail({
+          to: updated.user.email,
+          subject,
+          html: `<h2>Hi ${updated.user.name},</h2>
+                 <p>${message}</p>
+                 <p>Thank you for choosing Grocery Go!</p>`,
+        });
+      }
+    } catch (e) {
+      console.error("Status email failed:", e.message);
+    }
 
     // Emit socket event
     io.to(`order-${req.params.id}`).emit("order-status-updated", { status, orderId: req.params.id });
