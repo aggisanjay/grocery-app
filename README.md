@@ -1,44 +1,33 @@
-# 🛒 Instacart - Full-Stack Grocery Delivery App
+# 🛒 Grocery Go - Premium Grocery Delivery App
 
-A production-ready grocery delivery application built with **React**, **Node.js**, **PostgreSQL**, and real-time features using **Socket.io** and **Inngest**.
+Grocery Go is a production-ready, full-stack grocery delivery application built with **React**, **Node.js**, **PostgreSQL**, and real-time features. It features a premium UI, automated delivery assignment, and live GPS tracking.
 
 ---
 
 ## ✨ Features
 
-### 🛍️ User Side
-- Browse products by category, search, filter, and sort
-- Flash deals page with discounted products
-- Product detail page with reviews
-- Shopping cart with persistent state (localStorage)
-- Checkout with address management and payment selection
-- **My Orders** with tab filtering (All / Placed / Out for Delivery / Delivered)
-- **Real-time order tracking** with live map (Leaflet + Socket.io)
-- Delivery OTP system for secure delivery confirmation
+### 🛍️ User Experience
+- **Premium UI**: Modern, responsive design with smooth animations and curated color palettes.
+- **Smart Search**: Browse products by category, search, and sort with instant feedback.
+- **Live Order Tracking**: Interactive map (Leaflet) showing the rider's live position vs. your house.
+- **Toast Notifications**: Beautiful real-time feedback (via `react-hot-toast`) for cart actions, login, and orders.
+- **Auto-Geocoding**: Just type your address; the app automatically finds your GPS coordinates.
+- **Secure Delivery**: 6-digit OTP system to confirm your groceries reached the right hands.
 
-### 🔐 Authentication
-- User registration and login
-- Admin login (credentials via `.env`)
-- Delivery partner login
-- JWT-based role-based access control
+### 🚴 Delivery Partner Dashboard
+- **Active Dispatch**: View and manage assigned deliveries in real-time.
+- **Status Updates**: Simple flow (Packed → Out for Delivery → Delivered).
+- **GPS Sharing**: Seamlessly share live location with customers while on the move.
 
-### 🛠️ Admin Panel (`/admin`)
-- Dashboard with stats (orders, users, products, stock)
-- Add / Edit / Delete products with image preview
-- View and update order statuses + assign delivery partners
-- Manage delivery partners (add, edit, toggle active)
+### 🛠️ Admin Control Panel
+- **Real-time Analytics**: Dashboard with total sales, active orders, and low-stock alerts.
+- **Inventory Management**: Full CRUD operations for products with image preview.
+- **Fleet Management**: Add and manage delivery partners.
+- **Order Oversight**: Manually assign riders or update any order status.
 
-### 🚴 Delivery Partner Dashboard (`/delivery`)
-- Login with dedicated credentials
-- View active/completed orders
-- Update order status (Packed → Out for Delivery → Delivered)
-- **Live GPS location sharing** via Socket.io
-- OTP-based delivery confirmation
-
-### ⚡ Background Jobs (Inngest)
-- Auto-assign available delivery partner 30s after order placed
-- Confirmation email sent to user after assignment
-- Low stock alert email to admin
+### 📧 Automated Notifications
+- **Direct Confirmation**: Instant emails sent to both customer and admin upon order placement.
+- **Status Alerts**: Automatic emails for every milestone (Assigned, Out for Delivery, Delivered).
 
 ---
 
@@ -46,110 +35,66 @@ A production-ready grocery delivery application built with **React**, **Node.js*
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | React 18, TypeScript, Vite, Tailwind CSS v4 |
-| Backend | Node.js, Express.js |
-| Database | PostgreSQL via Neon (Prisma ORM) |
-| Real-time | Socket.io |
-| Background Jobs | Inngest |
-| Maps | Leaflet / React-Leaflet |
-| Email | Nodemailer |
-| Auth | JWT (jsonwebtoken) |
+| **Frontend** | React 18, TypeScript, Vite, Vanilla CSS |
+| **Backend** | Node.js, Express.js |
+| **Database** | PostgreSQL via Neon (Prisma ORM) |
+| **Real-time** | Socket.io |
+| **Background Jobs** | Inngest |
+| **Notifications** | React Hot Toast, Nodemailer (SMTP) |
+| **Maps** | Leaflet / React-Leaflet / Nominatim API |
 
 ---
 
 ## 🚀 Getting Started
 
-### Prerequisites
+### 1. Prerequisites
 - Node.js 18+
-- PostgreSQL database (recommend [Neon](https://neon.tech) for free tier)
-- [Inngest](https://inngest.com) account (optional, for background jobs)
+- PostgreSQL database ([Neon.tech](https://neon.tech) recommended)
+- SMTP Credentials (Gmail App Password recommended)
 
----
-
-### 1. Clone and Install
+### 2. Installation
 
 ```bash
+# Clone the repository
+git clone <your-repo-url>
+cd grocery-app
+
 # Install server dependencies
-cd server
-npm install
+cd server && npm install
 
 # Install client dependencies
-cd ../client
-npm install
+cd ../client && npm install
 ```
 
----
-
-### 2. Configure Environment
-
-Copy `.env.example` to `.env` in the server directory:
-
-```bash
-cd server
-cp .env.example .env
-```
-
-Fill in your values:
+### 3. Environment Setup
+Create a `.env` file in the `server` directory:
 
 ```env
-DATABASE_URL="postgresql://user:password@host/dbname?sslmode=require"
-JWT_SECRET="your-super-secret-key"
+DATABASE_URL="your_postgresql_url"
+JWT_SECRET="your_secret"
 PORT=4000
 CLIENT_URL="http://localhost:5173"
 
-# Email (optional)
+# Admin Credentials
+ADMIN_EMAIL="admin@example.com"
+ADMIN_PASSWORD="admin_password"
+
+# Email Configuration (SMTP)
 SMTP_HOST="smtp.gmail.com"
 SMTP_PORT=587
-SMTP_USER="your@gmail.com"
-SMTP_PASS="your-app-password"
+SMTP_USER="your-email@gmail.com"
+SMTP_PASS="your-16-char-app-password"
+EMAIL_FROM='"Grocery Go" <your-email@gmail.com>'
 
-# Admin login
-ADMIN_EMAIL="admin@example.com"
-ADMIN_PASSWORD="admin123"
-
-# Inngest (optional)
-INNGEST_EVENT_KEY="..."
-INNGEST_SIGNING_KEY="..."
+# Inngest (Optional for local)
+INNGEST_EVENT_KEY="local"
 ```
 
----
-
-### 3. Set Up Database
-
+### 4. Database Initialization
 ```bash
 cd server
-
-# Push schema to database
-npm run db:push
-
-# Seed with 27 sample products + admin + delivery partners
+npx prisma db push
 node src/seed.js
-```
-
----
-
-### 4. Run the App
-
-**Terminal 1 — Backend:**
-```bash
-cd server
-npm run dev
-```
-
-**Terminal 2 — Frontend:**
-```bash
-cd client
-npm run dev
-```
-
-App runs at: **http://localhost:5173**
-
----
-
-### 5. (Optional) Run Inngest Dev Server
-
-```bash
-npx inngest-cli@latest dev -u http://localhost:4000/api/inngest
 ```
 
 ---
@@ -158,86 +103,15 @@ npx inngest-cli@latest dev -u http://localhost:4000/api/inngest
 
 | Role | Email | Password |
 |------|-------|----------|
-| Admin | admin@example.com | admin123 |
-| Delivery Partner | rahul@example.com | partner123 |
-| User | Register a new account | — |
+| **Admin** | `admin@example.com` | `admin123` |
+| **Delivery Partner** | `rahul@example.com` | `partner123` |
 
 ---
 
-## 🗺️ App Routes
-
-| Route | Description |
-|-------|-------------|
-| `/` | Homepage |
-| `/products` | All products with filters |
-| `/products/:id` | Product detail page |
-| `/deals` | Flash deals |
-| `/login` | User login |
-| `/register` | User registration |
-| `/checkout` | Checkout |
-| `/orders` | My orders |
-| `/orders/:id` | Order detail + live tracking |
-| `/admin` | Admin dashboard |
-| `/admin/products` | Manage products |
-| `/admin/orders` | Manage orders |
-| `/admin/delivery-partners` | Manage partners |
-| `/delivery` | Delivery partner login |
-| `/delivery/dashboard` | Delivery dashboard |
-
----
-
-## 📦 Project Structure
-
-```
-grocery-app/
-├── client/                # React frontend
-│   ├── src/
-│   │   ├── components/    # Navbar, Footer, CartSidebar, ProductCard...
-│   │   ├── context/       # AuthContext, CartContext
-│   │   ├── pages/         # All page components
-│   │   │   ├── admin/     # Admin panel pages
-│   │   │   └── delivery/  # Delivery partner pages
-│   │   ├── types/         # TypeScript types
-│   │   └── utils/         # Axios API client
-│   └── ...
-├── server/                # Express backend
-│   ├── src/
-│   │   ├── inngest/       # Background job functions
-│   │   ├── lib/           # Prisma client singleton
-│   │   ├── middleware/     # Auth middleware
-│   │   ├── routes/        # API route handlers
-│   │   ├── utils/         # Email utility
-│   │   └── index.js       # Entry point + Socket.io
-│   ├── prisma/
-│   │   └── schema.prisma  # Database schema
-│   └── ...
-└── README.md
-```
-
----
-
-## 🔄 Real-Time Order Flow
-
-```
-User places order
-       ↓
-Inngest waits 30s
-       ↓
-Auto-assigns available delivery partner
-       ↓
-Sends confirmation email to user
-       ↓
-Delivery partner sees order on dashboard
-       ↓
-Marks "Packed" → "Out for Delivery"
-       ↓
-Shares live GPS location via Socket.io
-       ↓
-User sees moving pin on map in real-time
-       ↓
-Customer gives 6-digit OTP to partner
-       ↓
-Partner enters OTP → confirms delivery
-       ↓
-Order marked "Delivered" ✅
-```
+## 🔄 The Real-Time Flow
+1. **Checkout**: User places order; coordinates are captured automatically.
+2. **Alert**: Admin & Customer get immediate confirmation emails.
+3. **Dispatch**: Inngest auto-assigns a rider (or Admin assigns manually).
+4. **Tracking**: Rider starts delivery; live Socket.io location sharing begins.
+5. **Completion**: Rider enters customer's 6-digit OTP to finalize delivery.
+6. **Done**: Order marked "Delivered" and final receipt email is sent.
