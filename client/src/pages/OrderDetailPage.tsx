@@ -87,7 +87,7 @@ export default function OrderDetailPage() {
 
   useEffect(() => {
     if (!id) return;
-    const socket = socketIO({ path: "/socket.io" });
+    const socket = socketIO(import.meta.env.VITE_SERVER_URL || window.location.origin, { path: "/socket.io" });
     socket.emit("join-order", id);
     socket.on("location-updated", (loc: { lat: number; lng: number }) => setLiveLocation(loc));
     socket.on("order-status-updated", ({ status }: { status: string }) => {

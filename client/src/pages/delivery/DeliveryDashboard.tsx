@@ -61,7 +61,7 @@ export default function DeliveryDashboard() {
     setTrackingOrderId(orderId);
 
     // Socket connection
-    const socket = socketIO({ path: "/socket.io" });
+    const socket = socketIO(import.meta.env.VITE_SERVER_URL || window.location.origin, { path: "/socket.io" });
     socketRef.current = socket;
     socket.emit("join-order", orderId);
 
