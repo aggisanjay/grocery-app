@@ -82,6 +82,7 @@ function MapPicker({ lat, lng, onChange }: { lat?: number; lng?: number; onChang
 
 export default function CheckoutPage() {
   const { cart, cartTotal, clearCart } = useCart();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -162,10 +163,20 @@ export default function CheckoutPage() {
 
   const toggleLiveCheckout = () => {
     if (!useLiveLocation) {
-      navigator.geolocation.getCurrentPosition((pos) => {
-        setLiveCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setUseLiveLocation(true);
-      });
+      setLoading(true);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setLiveCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+          setUseLiveLocation(true);
+          setLoading(false);
+        },
+        (err) => {
+          setLoading(false);
+          setError("Could not get your live location. Please select an address manually.");
+          console.error(err);
+        },
+        { enableHighAccuracy: true }
+      );
     } else {
       setUseLiveLocation(false);
       setLiveCoords(null);
@@ -192,6 +203,8 @@ export default function CheckoutPage() {
         items,
         shippingAddress: {
           ...selectedAddress,
+          name: user?.name,
+          phone: user?.phone,
           lat: useLiveLocation ? liveCoords?.lat : selectedAddress.lat,
           lng: useLiveLocation ? liveCoords?.lng : selectedAddress.lng,
         },

@@ -33,6 +33,8 @@ export interface Address {
   isDefault?: boolean;
   lat?: number;
   lng?: number;
+  name?: string;
+  phone?: string;
 }
 
 export interface OrderItem {

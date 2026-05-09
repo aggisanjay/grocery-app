@@ -31,7 +31,7 @@ const STATUS_COLORS: Record<string, string> = {
   Cancelled: "bg-red-50 text-red-600 border-red-200",
 };
 
-function LiveMap({ lat, lng }: { lat: number; lng: number }) {
+function LiveMap({ lat, lng, destLat, destLng }: { lat: number; lng: number; destLat?: number; destLng?: number }) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
@@ -51,6 +51,18 @@ function LiveMap({ lat, lng }: { lat: number; lng: number }) {
         iconAnchor: [16, 32],
       });
       markerRef.current = L.marker([lat || 40.7128, lng || -74.006], { icon }).addTo(map);
+
+      // Destination marker
+      if (destLat && destLng) {
+        const destIcon = L.divIcon({
+          className: "",
+          html: `<div style="width:24px;height:24px;background:#1b3022;border-radius:50%;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;"><div style="width:8px;height:8px;background:white;border-radius:50%;"></div></div>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12],
+        });
+        L.marker([destLat, destLng], { icon: destIcon }).addTo(map).bindPopup("Delivery Address");
+      }
+
       mapInstanceRef.current = map;
     });
     return () => {
@@ -158,7 +170,12 @@ export default function OrderDetailPage() {
           {/* Live Map */}
           <div className="bg-white border border-app-border rounded-2xl overflow-hidden">
             <div className="aspect-[2/1] relative">
-              <LiveMap lat={liveLocation?.lat || defaultLat} lng={liveLocation?.lng || defaultLng} />
+              <LiveMap 
+                lat={liveLocation?.lat || defaultLat} 
+                lng={liveLocation?.lng || defaultLng} 
+                destLat={order.shippingAddress?.lat}
+                destLng={order.shippingAddress?.lng}
+              />
               {liveLocation && (
                 <p className="absolute bottom-2 right-3 text-[10px] text-app-text-light bg-white/80 px-1.5 py-0.5 rounded">
                   Live tracking • updated recently
@@ -235,9 +252,15 @@ export default function OrderDetailPage() {
             <h3 className="font-semibold text-app-green flex items-center gap-2">
               <MapPinIcon className="size-4 text-app-orange" /> Delivery Address
             </h3>
-            <div className="mt-3 text-sm">
-              <div className="font-medium text-app-green">{order.shippingAddress?.label || "Home"}</div>
-              <div className="text-app-text-light mt-0.5">{order.shippingAddress?.address}</div>
+            <div className="mt-3 text-sm space-y-1">
+              <div className="font-semibold text-app-green flex items-center justify-between">
+                <span>{order.shippingAddress?.label || "Home"}</span>
+                {order.shippingAddress?.phone && (
+                  <span className="text-xs text-app-text-light font-normal">{order.shippingAddress.phone}</span>
+                )}
+              </div>
+              <div className="text-app-text-light">{order.shippingAddress?.name || order.user?.name}</div>
+              <div className="text-app-text-light">{order.shippingAddress?.address}</div>
               <div className="text-app-text-light">
                 {order.shippingAddress?.city}, {order.shippingAddress?.state} {order.shippingAddress?.zip}
               </div>

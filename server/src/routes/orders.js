@@ -31,7 +31,7 @@ router.post("/", protect, async (req, res) => {
         ],
         deliveryOtp: otp,
       },
-      include: { user: { select: { name: true, email: true } } },
+      include: { user: { select: { name: true, email: true, phone: true } } },
     });
 
     // Trigger Inngest for auto-assign
