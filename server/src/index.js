@@ -111,3 +111,5 @@ httpServer.listen(PORT, () => {
     startKeepAlive(healthUrl);
   }
 });
+
+export default app;
