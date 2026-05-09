@@ -31,18 +31,13 @@ export default function RegisterPage() {
     <div className="min-h-[calc(100vh-64px)] grid lg:grid-cols-2">
       {/* Left visual */}
       <div
-        className="hidden lg:flex flex-col justify-center items-center text-white p-16 relative overflow-hidden"
-        style={{ background: "linear-gradient(135deg, #1b3022 0%, #2d4a35 100%)" }}
+        className="hidden lg:flex flex-col justify-center items-center text-white p-16 relative overflow-hidden bg-cover bg-center"
+        style={{ backgroundImage: "linear-gradient(to bottom, rgba(27, 48, 34, 0.85), rgba(45, 74, 53, 0.85)), url('/grocery/hero_bg.jpeg')" }}
       >
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{ background: "radial-gradient(ellipse at 80% 50%, rgba(249,115,22,0.3) 0%, transparent 70%)" }}
-        />
         <div className="relative z-10 text-center">
-          <div className="text-8xl mb-8 opacity-60 select-none">🥗🍋🥑</div>
-          <h2 className="text-4xl font-semibold mb-4">Join Instacart today</h2>
-          <p className="text-white/60 text-lg max-w-sm">
-            Fresh, organic groceries delivered from local farms to your doorstep.
+          <h2 className="text-5xl font-bold mb-6 tracking-tight">Eat fresh, live healthy. Join us today.</h2>
+          <p className="text-white/80 text-xl max-w-md mx-auto leading-relaxed">
+            Get access to the widest range of organic products and exclusive deals delivered straight to your home.
           </p>
         </div>
       </div>
