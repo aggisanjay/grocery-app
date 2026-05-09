@@ -8,7 +8,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, adminLogin } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -16,8 +16,14 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
     try {
-      await login(email, password);
-      navigate("/");
+      // Check if it's the admin login
+      if (email === "admin@example.com") {
+        await adminLogin(email, password);
+        navigate("/admin");
+      } else {
+        await login(email, password);
+        navigate("/");
+      }
     } catch (err: any) {
       setError(err.response?.data?.message || "Invalid credentials");
     } finally {
