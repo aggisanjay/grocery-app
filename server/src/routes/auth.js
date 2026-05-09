@@ -69,11 +69,15 @@ router.post("/admin/login", async (req, res) => {
     if (email !== adminEmail || password !== adminPassword)
       return res.status(401).json({ success: false, message: "Invalid admin credentials" });
 
-    const token = signToken({ id: "admin", email: adminEmail, name: "Admin", role: "admin" });
+    // Find the actual admin user in DB to get their real ID
+    const user = await prisma.user.findUnique({ where: { email: adminEmail } });
+    const userId = user ? user.id : "admin";
+
+    const token = signToken({ id: userId, email: adminEmail, name: "Admin", role: "admin" });
     res.json({
       success: true,
       token,
-      user: { id: "admin", name: "Admin", email: adminEmail, role: "admin" },
+      user: { id: userId, name: "Admin", email: adminEmail, role: "admin" },
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
