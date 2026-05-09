@@ -118,8 +118,8 @@ export default function CheckoutPage() {
     try {
       const { data } = await api.post("/addresses", { 
         ...newAddress, 
-        lat: newAddress.lat || 0,
-        lng: newAddress.lng || 0,
+        lat: Number(newAddress.lat) || 0,
+        lng: Number(newAddress.lng) || 0,
         isDefault: addresses.length === 0 
       });
       const updated = [...addresses, data.address];
@@ -128,7 +128,21 @@ export default function CheckoutPage() {
       setShowAddAddress(false);
       setNewAddress({ label: "Home", address: "", city: "", state: "", zip: "", lat: undefined, lng: undefined });
     } catch {
-      setError("Failed to save address");
+      setError("Failed to save address. Please make sure all fields are filled.");
+    }
+  };
+
+  const geocodeAddress = async () => {
+    if (!newAddress.address || newAddress.address.length < 5) return;
+    try {
+      const q = `${newAddress.address}, ${newAddress.city}, ${newAddress.state} ${newAddress.zip}`;
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=1`);
+      const data = await res.json();
+      if (data && data[0]) {
+        setNewAddress(p => ({ ...p, lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) }));
+      }
+    } catch (e) {
+      console.error("Geocoding failed", e);
     }
   };
 
@@ -324,6 +338,7 @@ export default function CheckoutPage() {
                       required
                       value={newAddress.address}
                       onChange={(e) => setNewAddress((p) => ({ ...p, address: e.target.value }))}
+                      onBlur={geocodeAddress}
                       className="w-full px-3 py-2 text-sm border border-app-border rounded-lg"
                     />
                   </div>

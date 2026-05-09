@@ -31,7 +31,7 @@ const STATUS_COLORS: Record<string, string> = {
   Cancelled: "bg-red-50 text-red-600 border-red-200",
 };
 
-function LiveMap({ lat, lng, destLat, destLng }: { lat: number; lng: number; destLat?: number; destLng?: number }) {
+function LiveMap({ lat, lng, destLat, destLng, address }: { lat: number; lng: number; destLat?: number; destLng?: number; address?: string }) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
@@ -41,47 +41,54 @@ function LiveMap({ lat, lng, destLat, destLng }: { lat: number; lng: number; des
     import("leaflet").then((L) => {
       if (!mapRef.current || mapInstanceRef.current) return;
       
-      // Use live location if available, otherwise fallback to destination, then to default
-      const initialLat = lat || destLat || 40.7128;
-      const initialLng = lng || destLng || -74.006;
-      
-      const map = L.map(mapRef.current).setView([initialLat, initialLng], 14);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: '© <a href="https://www.openstreetmap.org">OpenStreetMap</a>',
-      }).addTo(map);
+      const setupMap = (centerLat: number, centerLng: number) => {
+        if (!mapRef.current || mapInstanceRef.current) return;
+        const map = L.map(mapRef.current).setView([centerLat, centerLng], 14);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: '© OpenStreetMap',
+        }).addTo(map);
 
-      const icon = L.divIcon({
-        className: "",
-        html: `<div style="width:32px;height:32px;background:#f97316;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3)"></div>`,
-        iconSize: [32, 32],
-        iconAnchor: [16, 32],
-      });
-      
-      // Only show partner marker if we have live coordinates
-      if (lat && lng) {
-        markerRef.current = L.marker([lat, lng], { icon }).addTo(map);
-      }
-
-      // Destination marker (Your House)
-      if (destLat && destLng) {
-        const destIcon = L.divIcon({
+        const icon = L.divIcon({
           className: "",
-          html: `<div style="width:24px;height:24px;background:#1b3022;border-radius:50%;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;"><div style="width:8px;height:8px;background:white;border-radius:50%;"></div></div>`,
-          iconSize: [24, 24],
-          iconAnchor: [12, 12],
+          html: `<div style="width:32px;height:32px;background:#f97316;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3)"></div>`,
+          iconSize: [32, 32],
+          iconAnchor: [16, 32],
         });
-        L.marker([destLat, destLng], { icon: destIcon }).addTo(map).bindPopup("Your Delivery Location");
         
-        // If we ONLY have destination, make sure we are centered there
-        if (!lat || !lng) {
-          map.setView([destLat, destLng], 15);
+        if (lat && lng) {
+          markerRef.current = L.marker([lat, lng], { icon }).addTo(map);
         }
-      }
 
-      mapInstanceRef.current = map;
-      
-      // Force refresh for hidden containers
-      setTimeout(() => map.invalidateSize(), 200);
+        if (destLat && destLng) {
+          const destIcon = L.divIcon({
+            className: "",
+            html: `<div style="width:24px;height:24px;background:#1b3022;border-radius:50%;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;"><div style="width:8px;height:8px;background:white;border-radius:50%;"></div></div>`,
+            iconSize: [24, 24],
+            iconAnchor: [12, 12],
+          });
+          L.marker([destLat, destLng], { icon: destIcon }).addTo(map).bindPopup("Delivery Address");
+          if (!lat || !lng) map.setView([destLat, destLng], 15);
+        }
+
+        mapInstanceRef.current = map;
+        setTimeout(() => map.invalidateSize(), 200);
+      };
+
+      if (!lat && !lng && !destLat && !destLng && address) {
+        // Fallback: Try to find location from address text
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`)
+          .then(res => res.json())
+          .then(data => {
+            if (data && data[0]) {
+              setupMap(parseFloat(data[0].lat), parseFloat(data[0].lon));
+            } else {
+              setupMap(40.7128, -74.006);
+            }
+          })
+          .catch(() => setupMap(40.7128, -74.006));
+      } else {
+        setupMap(lat || destLat || 40.7128, lng || destLng || -74.006);
+      }
     });
     return () => {
       if (mapInstanceRef.current) { mapInstanceRef.current.remove(); mapInstanceRef.current = null; }
@@ -204,10 +211,11 @@ export default function OrderDetailPage() {
           <div className="bg-white border border-app-border rounded-2xl overflow-hidden">
             <div className="aspect-[2/1] relative">
               <LiveMap 
-                lat={liveLocation?.lat || defaultLat} 
-                lng={liveLocation?.lng || defaultLng} 
+                lat={liveLocation?.lat || 0} 
+                lng={liveLocation?.lng || 0} 
                 destLat={order.shippingAddress?.lat}
                 destLng={order.shippingAddress?.lng}
+                address={`${order.shippingAddress?.address}, ${order.shippingAddress?.city}, ${order.shippingAddress?.state}`}
               />
               {liveLocation && (
                 <p className="absolute bottom-2 right-3 text-[10px] text-app-text-light bg-white/80 px-1.5 py-0.5 rounded">
