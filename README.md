@@ -1,6 +1,6 @@
-# 🛒 Grocery Go - Premium Grocery Delivery App
+# 🛒 InstaCart - Premium Grocery Delivery App
 
-Grocery Go is a production-ready, full-stack grocery delivery application built with **React**, **Node.js**, **PostgreSQL**, and real-time features. It features a premium UI, automated delivery assignment, and live GPS tracking.
+InstaCart is a production-ready, full-stack grocery delivery application built with **React**, **Node.js**, **PostgreSQL**, and real-time features. It features a premium UI, automated delivery assignment, and live GPS tracking.
 
 ---
 
